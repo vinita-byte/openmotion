@@ -51,8 +51,8 @@ img{max-width:100%;display:block}
 .topbar .socials a:hover{color:#000}
 .topbar .right{display:flex;align-items:center;gap:20px;font-size:14.5px;font-weight:500}
 .topbar .right a:hover{opacity:.7}
-.btn-upgrade{background:var(--grad);color:#fff;border-radius:9999px;padding:8px 18px;font-size:14.5px;font-weight:600}
-.btn-upgrade:hover{opacity:.9}
+.btn-star{background:var(--grad);color:#fff;border-radius:9999px;padding:8px 18px;font-size:14.5px;font-weight:600}
+.btn-star:hover{opacity:.9}
 .btn-signup{border:1px solid var(--border);border-radius:10px;padding:8px 16px;font-weight:600}
 .btn-signup:hover{background:#f5f5f5}
 .mobile-logo{display:none}
@@ -293,7 +293,7 @@ footer{border-top:1px solid var(--border);margin-top:90px;padding:60px 40px 40px
       <div class="right">
         <a href="https://github.com/vinita-byte/openmotion/issues" target="_blank" rel="noopener">Issues</a>
         <a href="https://github.com/vinita-byte/openmotion/commits/main" target="_blank" rel="noopener">Changelog</a>
-        <a class="btn-upgrade" href="https://github.com/vinita-byte/openmotion" target="_blank" rel="noopener">★ Star on GitHub</a>
+        <a class="btn-star" href="https://github.com/vinita-byte/openmotion" target="_blank" rel="noopener">★ Star on GitHub</a>
       </div>
     </header>
 
@@ -312,13 +312,13 @@ footer{border-top:1px solid var(--border);margin-top:90px;padding:60px 40px 40px
         <div class="divider-v"></div>
         <div class="model-sel">
           <button class="model-btn" id="modelBtn" onclick="document.getElementById('modelMenu').classList.toggle('open')">
-            <span class="dot"></span><span id="modelName">Mini</span>
+            <span class="dot"></span><span id="modelName">Quick</span>
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>
           </button>
           <div class="model-menu" id="modelMenu">
-            <button onclick="pickModel('Mini')">Mini <small>fast</small></button>
-            <button onclick="pickModel('Standard')">Standard <small>balanced</small></button>
-            <button onclick="pickModel('Pro')">Pro <small>best quality</small></button>
+            <button onclick="pickModel('Quick')">Quick <small>free</small></button>
+            <button onclick="pickModel('Balanced')">Balanced <small>free</small></button>
+            <button onclick="pickModel('Detailed')">Detailed <small>free</small></button>
           </div>
         </div>
         <button class="btn-go" id="goBtn" onclick="generate()">Create</button>
