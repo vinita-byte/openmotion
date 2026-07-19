@@ -1,0 +1,761 @@
+<!--
+  OpenMotion — free & open-source AI motion-designer starter
+  Built by the What the Web community · MIT License
+  UI inspired by swishy.ai; rebuilt from scratch — not affiliated.
+  Initial scaffold via Website Cloner Skill v2.0 © 2026 Sami Bajwa (samioutic.com)
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OpenMotion — Open-Source AI Motion Designer Starter</title>
+<meta name="description" content="A free, open-source front-end for an AI motion designer: prompt UI, live CSS animation cards, and a filterable template gallery. One file, zero build tools, MIT.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;600&family=VT323&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#ffffff; --sidebar-bg:#fafafa; --text:#0a0a0a; --muted:#6b7280; --muted2:#9ca3af;
+  --border:#e5e7eb; --card-bg:#f3f4f6; --black:#0a0a0a;
+  --grad:linear-gradient(90deg,#ec4899,#f97316);
+  --font:'Geist',-apple-system,BlinkMacSystemFont,sans-serif;
+  --mono:'Geist Mono',ui-monospace,monospace;
+  --radius:12px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:var(--font);background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+a{color:inherit;text-decoration:none}
+img{max-width:100%;display:block}
+
+/* ===== LAYOUT (matches original: fixed sidebar, inner scroll container) ===== */
+.shell{display:flex;height:100vh;overflow:hidden}
+.main{flex:1;min-width:0;height:100vh;overflow-y:auto;scroll-behavior:smooth}
+
+/* ===== SIDEBAR ===== */
+.sidebar{width:275px;flex-shrink:0;background:var(--sidebar-bg);border-right:1px solid var(--border);padding:20px 14px;height:100vh;display:flex;flex-direction:column;gap:8px}
+.logo{display:flex;align-items:center;gap:10px;padding:6px 8px 22px;font-weight:700;font-size:26px;letter-spacing:-.5px}
+.logo svg{flex-shrink:0}
+.btn-create{display:flex;align-items:center;justify-content:center;gap:10px;background:var(--black);color:#fff;border-radius:9999px;padding:14px 20px;font-size:15px;font-weight:600;transition:transform .15s ease,opacity .15s}
+.btn-create:hover{opacity:.9;transform:translateY(-1px)}
+.nav{display:flex;flex-direction:column;gap:2px;margin-top:14px}
+.nav a{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:10px;font-size:15px;font-weight:600;color:var(--text);transition:background .15s}
+.nav a:hover{background:#f0f0f1}
+.nav a.active{background:#ececee}
+.nav svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* ===== TOPBAR ===== */
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:14px 28px;background:rgba(255,255,255,.85);backdrop-filter:blur(10px)}
+.topbar .socials{display:flex;gap:16px;align-items:center}
+.topbar .socials a{color:#374151;display:flex}
+.topbar .socials a:hover{color:#000}
+.topbar .right{display:flex;align-items:center;gap:20px;font-size:14.5px;font-weight:500}
+.topbar .right a:hover{opacity:.7}
+.btn-upgrade{background:var(--grad);color:#fff;border-radius:9999px;padding:8px 18px;font-size:14.5px;font-weight:600}
+.btn-upgrade:hover{opacity:.9}
+.btn-signup{border:1px solid var(--border);border-radius:10px;padding:8px 16px;font-weight:600}
+.btn-signup:hover{background:#f5f5f5}
+.mobile-logo{display:none}
+
+/* ===== HERO ===== */
+.hero{max-width:900px;margin:0 auto;padding:56px 24px 8px;text-align:center}
+.hero h1{font-size:44px;font-weight:800;letter-spacing:-1.2px}
+.hero p{color:var(--muted);font-size:18px;margin-top:12px}
+
+/* ===== PROMPT BOX ===== */
+.promptbox{max-width:840px;margin:34px auto 0;border:1px solid var(--border);border-radius:18px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.04);padding:18px 18px 14px}
+.promptbox textarea{width:100%;border:none;outline:none;resize:none;font-family:inherit;font-size:16px;color:var(--text);height:44px}
+.promptbox textarea::placeholder{color:var(--muted2)}
+.prompt-row{display:flex;align-items:center;gap:10px;margin-top:6px}
+.icon-btn{width:40px;height:40px;border:1px solid var(--border);border-radius:9999px;display:flex;align-items:center;justify-content:center;color:#374151;transition:background .15s}
+.icon-btn:hover{background:#f5f5f5}
+.icon-btn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.divider-v{width:1px;height:26px;background:var(--border);margin:0 4px}
+.model-sel{position:relative}
+.model-btn{display:flex;align-items:center;gap:7px;font-weight:600;font-size:15px;padding:8px 10px;border-radius:10px}
+.model-btn:hover{background:#f5f5f5}
+.model-btn .dot{width:14px;height:14px;border-radius:4px;background:var(--grad)}
+.model-menu{position:absolute;top:110%;left:0;background:#fff;border:1px solid var(--border);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.12);padding:6px;min-width:180px;display:none;z-index:60}
+.model-menu.open{display:block}
+.model-menu button{display:flex;width:100%;align-items:center;gap:8px;padding:9px 10px;border-radius:8px;font-size:14.5px;font-weight:500}
+.model-menu button:hover{background:#f5f5f5}
+.model-menu small{color:var(--muted);margin-left:auto;font-size:12px}
+.btn-go{margin-left:auto;background:#d1d5db;color:#fff;border-radius:9999px;padding:11px 26px;font-size:15px;font-weight:600;transition:background .2s;pointer-events:none}
+.btn-go.ready{background:var(--black);pointer-events:auto}
+.btn-go.ready:hover{opacity:.85}
+
+/* ===== FILTER TABS ===== */
+.filters-wrap{max-width:1300px;margin:44px auto 0;padding:0 24px;display:flex;align-items:center;gap:8px}
+.search-toggle{flex-shrink:0}
+.search-input{width:0;opacity:0;border:none;outline:none;font-size:15px;transition:width .25s ease,opacity .2s;border-bottom:1.5px solid var(--border);padding:6px 2px}
+.search-input.open{width:160px;opacity:1}
+.filters{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1}
+.filters::-webkit-scrollbar{display:none}
+.filters button{white-space:nowrap;padding:9px 17px;border-radius:9999px;font-size:15px;font-weight:500;color:#374151;transition:all .15s}
+.filters button:hover{background:#f3f4f6}
+.filters button.active{background:var(--black);color:#fff;font-weight:600}
+
+/* ===== GRID ===== */
+.grid{max-width:1300px;margin:26px auto 0;padding:0 24px;display:grid;grid-template-columns:repeat(5,1fr);gap:24px}
+.card{text-align:left;cursor:pointer;transition:opacity .2s;min-width:0}
+.card:hover{opacity:.88}
+.thumb{position:relative;aspect-ratio:3/4;border-radius:12px;overflow:hidden;background:var(--card-bg);margin-bottom:11px}
+.thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.poster{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:16px;font-weight:800;font-size:clamp(15px,1.5vw,21px);letter-spacing:-.4px;line-height:1.15;overflow:hidden}
+.poster.big{font-size:32px;padding:40px}
+.card h3{font-size:16.5px;font-weight:700;letter-spacing:-.2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card p{font-size:14.5px;color:var(--muted);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.no-results{grid-column:1/-1;text-align:center;color:var(--muted);padding:60px 0;font-size:15px;display:none}
+
+/* ===== LIVE CARDS ===== */
+.live{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+/* good mood */
+.lv-goodmood{background:#000;flex-direction:column;gap:2px;font-family:'VT323',monospace}
+.lv-goodmood span{display:inline-block;font-size:46px;line-height:.95;animation:gm-jump 1.6s ease-in-out infinite}
+.lv-goodmood .r2 span{animation-name:gm-jump2}
+@keyframes gm-jump{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-8px)}}
+@keyframes gm-jump2{0%,60%,100%{transform:translateY(0)}45%{transform:translateY(6px) scale(1.06)}}
+/* photobooth */
+.lv-photobooth{background:repeating-linear-gradient(90deg,#f3cdd3 0 6px,#eebfc8 6px 12px);flex-direction:column}
+.pb-slot{width:70%;height:16px;background:#fff;border-radius:4px;box-shadow:0 2px 6px rgba(0,0,0,.15);z-index:2}
+.pb-strip{width:44%;background:#fff;padding:6px;box-shadow:0 8px 18px rgba(0,0,0,.18);animation:pb-drop 3.2s cubic-bezier(.25,1,.4,1) infinite;transform-origin:top}
+.pb-strip img{filter:grayscale(1);width:100%;height:auto}
+@keyframes pb-drop{0%{transform:translateY(-90%);opacity:0}25%,85%{transform:translateY(0);opacity:1}100%{transform:translateY(4%);opacity:0}}
+/* spotify */
+.lv-spotify{background:#0b0b0b;flex-direction:column;gap:14px}
+.sp-vinyl{width:62%;aspect-ratio:1;border-radius:50%;background:repeating-radial-gradient(circle,#151515 0 2px,#0e0e0e 2px 4px);display:flex;align-items:center;justify-content:center;animation:spin 5s linear infinite}
+.sp-label{width:56%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fde7d8,#f6d5e2 45%,#cfe5f4 75%,#e9f3d8)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.sp-track{width:78%;font-family:var(--mono);font-size:8.5px;color:#e5e5e5;white-space:nowrap;overflow:hidden}
+.sp-bar{width:78%;height:3px;background:#333;border-radius:2px;overflow:hidden}
+.sp-bar i{display:block;height:100%;width:40%;background:#fff;animation:sp-prog 6s linear infinite}
+@keyframes sp-prog{from{width:5%}to{width:95%}}
+/* 2026 */
+.lv-2026{background:#000;flex-direction:column;color:#fff;font-weight:800;line-height:.9}
+.lv-2026 div{display:flex;gap:18px}
+.lv-2026 span{font-size:72px;animation:yr-in 2.8s cubic-bezier(.2,1,.3,1) infinite}
+.lv-2026 span:nth-child(2){animation-delay:.12s}
+.lv-2026 .r2 span{animation-delay:.24s}
+.lv-2026 .r2 span:nth-child(2){animation-delay:.36s}
+@keyframes yr-in{0%{opacity:0;transform:translateY(30px)}18%,88%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-14px)}}
+/* financials */
+.lv-fin{background:#0a0a0c}
+.lv-fin .ghost{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:800;color:#26262b;letter-spacing:-1px}
+.lv-fin svg{position:absolute;inset:0;width:100%;height:100%}
+.lv-fin path{stroke:#ef2d3c;stroke-width:3;fill:none;filter:drop-shadow(0 0 6px rgba(239,45,60,.8));stroke-dasharray:420;animation:fin-draw 3.4s ease-in-out infinite}
+@keyframes fin-draw{0%{stroke-dashoffset:420}55%,90%{stroke-dashoffset:0}100%{stroke-dashoffset:0;opacity:0}}
+.fin-badge{position:absolute;left:14%;top:52%;background:#1c1c21;color:#fff;border-radius:8px;padding:6px 10px;font-size:11px;font-weight:600;animation:fin-pop 3.4s ease infinite}
+.fin-badge small{display:block;color:#8b8b93;font-size:8px;font-weight:500}
+@keyframes fin-pop{0%,35%{opacity:0;transform:scale(.8)}50%,90%{opacity:1;transform:scale(1)}100%{opacity:0}}
+/* terminal */
+.lv-term{background:#101014;align-items:flex-start;padding:16px}
+.term-win{width:100%;background:#17171c;border:1px solid #26262c;border-radius:10px;padding:10px;margin-top:14px}
+.term-dots{display:flex;gap:5px;margin-bottom:10px}
+.term-dots i{width:8px;height:8px;border-radius:50%}
+.term-dots i:nth-child(1){background:#ff5f57}.term-dots i:nth-child(2){background:#febc2e}.term-dots i:nth-child(3){background:#28c840}
+.term-line{font-family:var(--mono);font-size:11px;color:#4ade80;white-space:nowrap;overflow:hidden;border-right:6px solid #4ade80;width:0;animation:typing 3.6s steps(24) infinite}
+@keyframes typing{0%{width:0}60%,95%{width:100%}100%{width:100%;opacity:0}}
+/* toggle */
+.lv-toggle{background:#f4f4f5;flex-direction:column;gap:16px}
+.tg-pill{width:56%;aspect-ratio:2/1.05;border-radius:9999px;background:#d4d4d8;position:relative;animation:tg-bg 3s ease-in-out infinite}
+.tg-pill i{position:absolute;top:7%;left:4%;height:86%;aspect-ratio:1;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.2);animation:tg-knob 3s ease-in-out infinite}
+@keyframes tg-bg{0%,40%{background:#d4d4d8}55%,90%{background:#34d399}100%{background:#d4d4d8}}
+@keyframes tg-knob{0%,40%{left:4%}55%,90%{left:48%}100%{left:4%}}
+.tg-label{font-weight:800;font-size:22px;color:#3f3f46;letter-spacing:1px}
+/* github stars */
+.lv-stars{background:#fff;flex-direction:column;gap:8px}
+.lv-stars svg{width:74%;height:auto}
+.lv-stars polyline{stroke:#0a0a0a;stroke-width:3;fill:none;stroke-linecap:round;stroke-dasharray:220;animation:star-draw 3s ease-out infinite}
+@keyframes star-draw{0%{stroke-dashoffset:220}55%,92%{stroke-dashoffset:0}100%{stroke-dashoffset:0;opacity:0}}
+.star-count{font-weight:800;font-size:20px;display:flex;gap:6px;align-items:center;animation:fin-pop 3s ease infinite}
+.star-count svg{width:20px;height:20px;fill:#facc15;stroke:#eab308}
+
+/* ===== FEATURES ===== */
+.features{max-width:1300px;margin:110px auto 0;padding:0 24px;text-align:center}
+.features h2,.faq h2{font-size:38px;font-weight:800;letter-spacing:-1px}
+.sub{color:var(--muted);font-size:19px;margin-top:12px}
+.feat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin-top:48px;text-align:left}
+.feat-card{border:1px solid var(--border);border-radius:16px;overflow:hidden;background:#fff;transition:box-shadow .2s,transform .2s}
+.feat-card:hover{box-shadow:0 12px 30px rgba(0,0,0,.08);transform:translateY(-3px)}
+.feat-card .im{aspect-ratio:16/10;background:var(--card-bg);overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:64px;font-weight:800;color:#fff}
+.feat-body{padding:22px}
+.feat-head{display:flex;align-items:center;gap:12px}
+.feat-icon{width:44px;height:44px;border-radius:50%;background:#f3f4f6;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.feat-icon svg{width:20px;height:20px;stroke:#111;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.feat-head h3{font-size:19px;font-weight:700}
+.feat-body p{color:var(--muted);font-size:15px;line-height:1.65;margin-top:12px}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.tags span{background:#f3f4f6;color:#4b5563;font-size:12.5px;font-weight:500;border-radius:9999px;padding:5px 12px}
+
+/* ===== STATS ===== */
+.stats{max-width:1100px;margin:100px auto 0;padding:0 24px;display:grid;grid-template-columns:repeat(4,1fr);gap:24px;text-align:center}
+.stat b{font-size:42px;font-weight:800;letter-spacing:-1px;display:block}
+.stat span{color:var(--muted);font-size:15px;margin-top:6px;display:block}
+
+/* ===== FAQ ===== */
+.faq{max-width:1180px;margin:110px auto 0;padding:0 24px;text-align:center}
+.faq-box{border:1px solid var(--border);border-radius:16px;margin-top:44px;padding:10px 40px;text-align:left}
+.faq-item{border-bottom:1px solid var(--border)}
+.faq-item:last-child{border-bottom:none}
+.faq-q{width:100%;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:26px 0;font-size:19px;font-weight:700;text-align:left}
+.faq-q svg{width:20px;height:20px;stroke:#111;fill:none;stroke-width:2;stroke-linecap:round;flex-shrink:0;transition:transform .25s}
+.faq-item.open .faq-q svg{transform:rotate(180deg)}
+.faq-a{max-height:0;overflow:hidden;transition:max-height .3s ease;color:var(--muted);font-size:16px;line-height:1.7}
+.faq-item.open .faq-a{max-height:200px;padding-bottom:24px}
+.popular{max-width:1180px;margin:70px auto 0;padding:0 24px;text-align:center;color:var(--muted);font-size:15px}
+.popular b{color:var(--text)}
+.popular a{color:var(--muted)}
+.popular a:hover{color:var(--text)}
+
+/* ===== FOOTER ===== */
+footer{border-top:1px solid var(--border);margin-top:90px;padding:60px 40px 40px}
+.foot-grid{max-width:1300px;margin:0 auto;display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr 1fr;gap:40px}
+.foot-brand .logo{padding:0 0 16px;font-size:24px}
+.foot-brand p{color:var(--muted);font-size:15px;line-height:1.7;max-width:340px}
+.foot-col h4{font-size:15.5px;font-weight:700;margin-bottom:18px}
+.foot-col a{display:block;color:var(--muted);font-size:14.5px;padding:5px 0}
+.foot-col a:hover{color:var(--text)}
+.foot-bottom{max-width:1300px;margin:50px auto 0;padding-top:26px;border-top:1px solid var(--border);display:flex;justify-content:space-between;color:var(--muted);font-size:14px;flex-wrap:wrap;gap:12px}
+.foot-bottom .kw{display:flex;gap:20px}
+
+/* ===== MODAL ===== */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:100;display:none;align-items:center;justify-content:center;padding:24px}
+.overlay.open{display:flex}
+.modal{background:#fff;border-radius:20px;max-width:520px;width:100%;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.3);animation:modal-in .25s cubic-bezier(.2,1,.3,1)}
+@keyframes modal-in{from{opacity:0;transform:scale(.94) translateY(12px)}}
+.modal .stage{aspect-ratio:4/3;background:#0d0d10;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.modal .stage img{width:100%;height:100%;object-fit:cover}
+.gen-words{display:flex;flex-wrap:wrap;gap:10px 12px;justify-content:center;padding:30px;max-width:90%}
+.gen-words span{color:#fff;font-size:30px;font-weight:800;letter-spacing:-.5px;opacity:0;transform:translateY(26px) scale(.85);animation:word-in .55s cubic-bezier(.2,1.4,.4,1) forwards}
+@keyframes word-in{to{opacity:1;transform:translateY(0) scale(1)}}
+.gen-status{color:#9ca3af;font-size:15px;font-family:var(--mono);display:flex;align-items:center;gap:12px}
+.spinner{width:18px;height:18px;border:2.5px solid #333;border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite}
+.modal .body{padding:20px 24px 24px}
+.modal .body h3{font-size:19px;font-weight:700}
+.modal .body p{color:var(--muted);font-size:14.5px;margin-top:6px;line-height:1.6}
+.modal .actions{display:flex;gap:10px;margin-top:18px}
+.btn-dark{background:var(--black);color:#fff;border-radius:9999px;padding:11px 22px;font-size:14.5px;font-weight:600}
+.btn-dark:hover{opacity:.85}
+.btn-ghost{border:1px solid var(--border);border-radius:9999px;padding:11px 22px;font-size:14.5px;font-weight:600}
+.btn-ghost:hover{background:#f5f5f5}
+
+/* ===== TOAST ===== */
+.toast{position:fixed;bottom:28px;left:50%;transform:translate(-50%,20px);background:var(--black);color:#fff;border-radius:12px;padding:13px 22px;font-size:14.5px;font-weight:500;opacity:0;pointer-events:none;transition:all .3s;z-index:200}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:1200px){.grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:900px){
+  .sidebar{display:none}
+  .mobile-logo{display:flex;align-items:center;gap:8px;font-weight:700;font-size:20px}
+  .topbar .socials{display:none}
+  .feat-grid{grid-template-columns:1fr}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .foot-grid{grid-template-columns:1fr 1fr}
+  .hero h1{font-size:32px}
+  .features h2,.faq h2{font-size:28px}
+  .faq-box{padding:4px 20px}
+}
+@media(max-width:640px){.grid{grid-template-columns:repeat(2,1fr);gap:14px}.topbar .right{gap:10px;font-size:13px}.topbar .right a:not(.btn-signup){display:none}}
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- ===== SIDEBAR ===== -->
+  <aside class="sidebar">
+    <a class="logo" href="#top">
+      <svg width="34" height="34" viewBox="0 0 34 34"><rect x="1" y="1" width="32" height="32" rx="9" fill="#0a0a0a"/><path d="M17 6.5l2.7 7.8 7.8 2.7-7.8 2.7L17 27.5l-2.7-7.8-7.8-2.7 7.8-2.7z" fill="#fff"/></svg>
+      OpenMotion
+    </a>
+    <button class="btn-create" onclick="focusPrompt()">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="#fff"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8z"/></svg>
+      Create Animation
+    </button>
+    <nav class="nav">
+      <a href="#templates" class="active"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Templates</a>
+      <a href="#" onclick="toast('Projects need storage — wire up your own backend, see README');return false"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>My Projects</a>
+      <a href="#templates"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>Community</a>
+      <a href="#faq"><svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>Tutorials &amp; Help</a>
+    </nav>
+  </aside>
+
+  <!-- ===== MAIN ===== -->
+  <div class="main" id="top">
+    <header class="topbar">
+      <div class="socials">
+        <a href="https://github.com/vinita-byte/openmotion" target="_blank" rel="noopener" aria-label="GitHub"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55 0-.27-.01-1.17-.02-2.12-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.72-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.15 1.18a10.9 10.9 0 015.74 0c2.19-1.49 3.15-1.18 3.15-1.18.62 1.58.23 2.75.11 3.04.74.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14 0 1.54-.02 2.79-.02 3.17 0 .31.21.67.8.55A11.51 11.51 0 0023.5 12C23.5 5.65 18.35.5 12 .5z"/></svg></a>
+      </div>
+      <div class="mobile-logo">
+        <svg width="26" height="26" viewBox="0 0 34 34"><rect x="1" y="1" width="32" height="32" rx="9" fill="#0a0a0a"/><path d="M17 6.5l2.7 7.8 7.8 2.7-7.8 2.7L17 27.5l-2.7-7.8-7.8-2.7 7.8-2.7z" fill="#fff"/></svg>
+        OpenMotion
+      </div>
+      <div class="right">
+        <a href="https://github.com/vinita-byte/openmotion/issues" target="_blank" rel="noopener">Issues</a>
+        <a href="https://github.com/vinita-byte/openmotion/commits/main" target="_blank" rel="noopener">Changelog</a>
+        <a class="btn-upgrade" href="https://github.com/vinita-byte/openmotion" target="_blank" rel="noopener">★ Star on GitHub</a>
+      </div>
+    </header>
+
+    <!-- ===== HERO ===== -->
+    <section class="hero">
+      <h1>What should we animate today?</h1>
+      <p>A free, open-source motion playground from the What the Web community</p>
+    </section>
+
+    <!-- ===== PROMPT ===== -->
+    <div class="promptbox">
+      <textarea id="prompt" placeholder="Describe your animation…" rows="1"></textarea>
+      <div class="prompt-row">
+        <button class="icon-btn" title="Attach image" onclick="toast('Wire attachments to your own backend — see README')"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg></button>
+        <button class="icon-btn" title="Attach video" onclick="toast('Wire attachments to your own backend — see README')"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="14" height="14" rx="3"/><path d="M16 11l6-4v10l-6-4z"/></svg></button>
+        <div class="divider-v"></div>
+        <div class="model-sel">
+          <button class="model-btn" id="modelBtn" onclick="document.getElementById('modelMenu').classList.toggle('open')">
+            <span class="dot"></span><span id="modelName">Mini</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+          <div class="model-menu" id="modelMenu">
+            <button onclick="pickModel('Mini')">Mini <small>fast</small></button>
+            <button onclick="pickModel('Standard')">Standard <small>balanced</small></button>
+            <button onclick="pickModel('Pro')">Pro <small>best quality</small></button>
+          </div>
+        </div>
+        <button class="btn-go" id="goBtn" onclick="generate()">Create</button>
+      </div>
+    </div>
+
+    <!-- ===== FILTERS ===== -->
+    <div class="filters-wrap" id="templates">
+      <button class="icon-btn search-toggle" onclick="toggleSearch()" aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg></button>
+      <input class="search-input" id="searchInput" placeholder="Search…" oninput="applyFilters()">
+      <div class="filters" id="filterTabs">
+        <button class="active" data-cat="all">All</button>
+        <button data-cat="text">Text</button>
+        <button data-cat="graphics">Graphics</button>
+        <button data-cat="overlays">Overlays</button>
+        <button data-cat="logos">Logos</button>
+        <button data-cat="social">Social Media</button>
+        <button data-cat="charts">Charts &amp; Data</button>
+        <button data-cat="money">Money</button>
+        <button data-cat="app">App &amp; Website</button>
+        <button data-cat="ui">UI Elements</button>
+        <button data-cat="launch">Launch Videos</button>
+      </div>
+    </div>
+
+    <!-- ===== GRID ===== -->
+    <div class="grid" id="grid">
+      <!-- live cards -->
+      <div class="card" data-cat="text" data-title="Good Mood" onclick="openTemplate('Good Mood','Text animation',null)">
+        <div class="thumb"><div class="live lv-goodmood">
+          <div class="r1"><span style="color:#fff">G</span><span style="color:#fff">O</span><span style="color:#fff;animation-delay:.1s">O</span><span style="color:#fff;animation-delay:.15s">D</span></div>
+          <div class="r2"><span style="color:#facc15">M</span><span style="color:#3b82f6;animation-delay:.1s">O</span><span style="color:#ef4444;animation-delay:.2s">O</span><span style="color:#f9a8d4;animation-delay:.3s">D</span></div>
+        </div></div>
+        <h3>Good Mood</h3><p>Text animation</p>
+      </div>
+      <div class="card" data-cat="social" data-title="Photobooth animation" onclick="openTemplate('Photobooth animation','Social media animation',null)">
+        <div class="thumb"><div class="live lv-photobooth">
+          <div class="pb-slot"></div>
+          <div class="pb-strip"><svg viewBox="0 0 160 190" style="width:100%;display:block;background:#dcdcdc"><circle cx="80" cy="72" r="34" fill="#9a9a9a"/><path d="M18 190c7-46 32-64 62-64s55 18 62 64z" fill="#9a9a9a"/></svg></div>
+        </div></div>
+        <h3>Photobooth animation</h3><p>Social media animation</p>
+      </div>
+      <div class="card" data-cat="social" data-title="Spotify Player Animation" onclick="openTemplate('Spotify Player Animation','Social media animation',null)">
+        <div class="thumb"><div class="live lv-spotify">
+          <div class="sp-vinyl"><div class="sp-label"></div></div>
+          <div class="sp-track">♪ The Love (Rework) — on repeat</div>
+          <div class="sp-bar"><i></i></div>
+        </div></div>
+        <h3>Spotify Player Animation</h3><p>Social media animation</p>
+      </div>
+      <div class="card" data-cat="text" data-title="2026" onclick="openTemplate('2026','Create this ascii animation where it shows as regular text then shows as ascii',null)">
+        <div class="thumb"><div class="live lv-2026">
+          <div class="r1"><span>2</span><span>0</span></div>
+          <div class="r2"><span>2</span><span>6</span></div>
+        </div></div>
+        <h3>2026</h3><p>Create this ascii animation where it shows as regular text…</p>
+      </div>
+      <div class="card" data-cat="money" data-title="Financials" onclick="openTemplate('Financials','Text animation',null)">
+        <div class="thumb"><div class="live lv-fin">
+          <div class="ghost">$3,500</div>
+          <svg viewBox="0 0 180 240" preserveAspectRatio="none"><path d="M10 200 C 50 190, 70 170, 95 140 S 150 60, 172 38"/></svg>
+          <div class="fin-badge"><small>Expenses</small>$3,500</div>
+        </div></div>
+        <h3>Financials</h3><p>Text animation</p>
+      </div>
+      <div class="card" data-cat="app" data-title="Terminal typing" onclick="openTemplate('Terminal typing','Text animation',null)">
+        <div class="thumb"><div class="live lv-term">
+          <div class="term-win">
+            <div class="term-dots"><i></i><i></i><i></i></div>
+            <div class="term-line">$ openmotion render ✦</div>
+          </div>
+        </div></div>
+        <h3>Terminal typing</h3><p>Text animation</p>
+      </div>
+      <div class="card" data-cat="ui" data-title="ON-OFF Toggle" onclick="openTemplate('ON-OFF Toggle','Social media animation',null)">
+        <div class="thumb"><div class="live lv-toggle">
+          <div class="tg-pill"><i></i></div>
+          <div class="tg-label">ON / OFF</div>
+        </div></div>
+        <h3>ON-OFF Toggle</h3><p>Social media animation</p>
+      </div>
+      <div class="card" data-cat="charts" data-title="Github stars" onclick="openTemplate('Github stars','show an upper trend of stars',null)">
+        <div class="thumb"><div class="live lv-stars">
+          <svg viewBox="0 0 140 90"><polyline points="5,80 30,72 55,60 80,48 100,28 135,8"/></svg>
+          <div class="star-count"><svg viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>12,458</div>
+        </div></div>
+        <h3>Github stars</h3><p>show an upper trend of stars</p>
+      </div>
+      <!-- thumbnail cards injected by JS -->
+      <div class="no-results" id="noResults">No templates match — try another search.</div>
+    </div>
+
+    <!-- ===== FEATURES ===== -->
+    <section class="features">
+      <h2>Everything in One File, Free Forever</h2>
+      <p class="sub">A complete motion-design front-end you can fork, remix, and ship — no build tools, no lock-in</p>
+      <div class="feat-grid">
+        <div class="feat-card"><div class="im" style="background:linear-gradient(135deg,#101024,#4a3b7c)">✦</div>
+          <div class="feat-body"><div class="feat-head"><div class="feat-icon"><svg viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"/></svg></div><h3>Prompt-to-Motion UI</h3></div>
+          <p>A polished prompt box, model picker, and generation flow — ready to wire to whatever AI backend your community prefers.</p>
+          <div class="tags"><span>prompt UI</span><span>bring your own model</span><span>one function to wire</span></div></div></div>
+        <div class="feat-card"><div class="im" style="background:linear-gradient(135deg,#ff5d5d,#ffb15d)">Aa</div>
+          <div class="feat-body"><div class="feat-head"><div class="feat-icon"><svg viewBox="0 0 24 24"><path d="M4 7V5h16v2"/><path d="M12 5v14"/><path d="M9 19h6"/></svg></div><h3>Kinetic Type, Pure CSS</h3></div>
+          <p>Bouncing pixels, typewriters, word-by-word spring reveals — every live card is hand-written CSS you can copy straight into your own projects.</p>
+          <div class="tags"><span>CSS keyframes</span><span>no libraries</span><span>copy-paste ready</span></div></div></div>
+        <div class="feat-card"><div class="im" style="background:linear-gradient(135deg,#0f2b22,#1f7a5a)">⌗</div>
+          <div class="feat-body"><div class="feat-head"><div class="feat-icon"><svg viewBox="0 0 24 24"><path d="M17 6.1H3"/><path d="M21 12.1H3"/><path d="M15.1 18H3"/></svg></div><h3>Template Gallery</h3></div>
+          <p>120+ template cards with live search and category filters — add your own by appending one line to a plain JavaScript array.</p>
+          <div class="tags"><span>filterable</span><span>searchable</span><span>one-line templates</span></div></div></div>
+        <div class="feat-card"><div class="im" style="background:linear-gradient(135deg,#dfe9ff,#f0e2ff);color:#1d1b4f">⚡</div>
+          <div class="feat-body"><div class="feat-head"><div class="feat-icon"><svg viewBox="0 0 24 24"><path d="M12 2l10 6-10 6L2 8z"/><path d="M2 12l10 6 10-6"/><path d="M2 16l10 6 10-6"/></svg></div><h3>Zero Build Tools</h3></div>
+          <p>One HTML file. No npm, no bundler, no framework. Open it in a browser and it just works — perfect for learning how it's made.</p>
+          <div class="tags"><span>single file</span><span>vanilla JS</span><span>view-source friendly</span></div></div></div>
+        <div class="feat-card"><div class="im" style="background:linear-gradient(135deg,#241a1a,#7c2d3b)">♡</div>
+          <div class="feat-body"><div class="feat-head"><div class="feat-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div><h3>MIT Licensed</h3></div>
+          <p>Use it for anything — client work, teaching, hackathons, your startup. No attribution wall, no premium tier, no strings.</p>
+          <div class="tags"><span>MIT</span><span>free forever</span><span>community owned</span></div></div></div>
+        <div class="feat-card"><div class="im" style="background:linear-gradient(135deg,#d9f1ff,#c4e0ff);color:#0d2b45">▶</div>
+          <div class="feat-body"><div class="feat-head"><div class="feat-icon"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/></svg></div><h3>Deploys Anywhere</h3></div>
+          <p>Static output means it runs on Vercel, Netlify, GitHub Pages, or a Raspberry Pi in your closet. Push the repo and you're live.</p>
+          <div class="tags"><span>Vercel-ready</span><span>static hosting</span><span>instant deploys</span></div></div></div>
+      </div>
+    </section>
+
+    <!-- ===== STATS ===== -->
+    <section class="stats">
+      <div class="stat"><b>100%</b><span>Free &amp; Open Source</span></div>
+      <div class="stat"><b>1</b><span>HTML File, Zero Build Tools</span></div>
+      <div class="stat"><b data-count="120" data-suffix="+">0+</b><span>Template Cards Included</span></div>
+      <div class="stat"><b>MIT</b><span>Licensed, Fork Away</span></div>
+    </section>
+
+    <!-- ===== FAQ ===== -->
+    <section class="faq" id="faq">
+      <h2>Frequently Asked Questions</h2>
+      <p class="sub">Everything you need to know about OpenMotion and how to make it yours</p>
+      <div class="faq-box">
+        <div class="faq-item"><button class="faq-q" onclick="toggleFaq(this)">What is OpenMotion?<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+          <div class="faq-a">A free, open-source front-end for an AI motion designer: a prompt-to-animation UI, a filterable template gallery, and a set of live CSS animation cards — all in a single HTML file, built by the What the Web community.</div></div>
+        <div class="faq-item"><button class="faq-q" onclick="toggleFaq(this)">Is it really free?<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+          <div class="faq-a">Yes — MIT licensed. Fork it, rebrand it, teach with it, ship it in client work. No paywalls, no premium tier, no strings attached.</div></div>
+        <div class="faq-item"><button class="faq-q" onclick="toggleFaq(this)">Does the AI generation actually work?<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+          <div class="faq-a">The Create button ships with a simulated generator that animates your prompt word by word. To make it real, wire the generate() function in index.html to any model API you like — it's one function, clearly marked.</div></div>
+        <div class="faq-item"><button class="faq-q" onclick="toggleFaq(this)">How do I add my own templates?<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+          <div class="faq-a">Append one line to the T array in index.html for a poster card, or copy one of the live-card blocks and write your own CSS keyframes. No build step — save and refresh.</div></div>
+        <div class="faq-item"><button class="faq-q" onclick="toggleFaq(this)">Can I learn CSS animation from this?<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+          <div class="faq-a">That's half the point. Every live card — the spinning vinyl, the typewriter, the chart draw — is hand-written CSS with no libraries. View source, copy a block, and tweak the keyframes.</div></div>
+        <div class="faq-item"><button class="faq-q" onclick="toggleFaq(this)">How do I deploy my own copy?<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+          <div class="faq-a">It's a static site: push the repo to GitHub and import it into Vercel or Netlify, or drop index.html on any web server. There is nothing to configure.</div></div>
+        <div class="faq-item"><button class="faq-q" onclick="toggleFaq(this)">Do I need animation experience?<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+          <div class="faq-a">No. The gallery gives you starting points, and the live cards show working examples of every technique they use.</div></div>
+        <div class="faq-item"><button class="faq-q" onclick="toggleFaq(this)">How do I contribute?<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+          <div class="faq-a">Open an issue or a pull request on GitHub — new live cards, new templates, and fixes are all welcome. Adding a live card is the best first contribution.</div></div>
+      </div>
+    </section>
+
+    <p class="popular"><b>Built with:</b> <a href="#templates">vanilla HTML</a> • <a href="#templates">hand-written CSS keyframes</a> • <a href="#templates">zero dependencies</a> • <a href="https://github.com/vinita-byte/openmotion" target="_blank" rel="noopener">MIT license</a></p>
+
+    <!-- ===== FOOTER ===== -->
+    <footer>
+      <div class="foot-grid">
+        <div class="foot-brand">
+          <div class="logo"><svg width="28" height="28" viewBox="0 0 34 34"><rect x="1" y="1" width="32" height="32" rx="9" fill="#0a0a0a"/><path d="M17 6.5l2.7 7.8 7.8 2.7-7.8 2.7L17 27.5l-2.7-7.8-7.8-2.7 7.8-2.7z" fill="#fff"/></svg>&nbsp;OpenMotion</div>
+          <p>A free, open-source motion-design playground: prompt UI, live CSS animation cards, and a template gallery in a single HTML file. Fork it and make it yours.</p>
+        </div>
+        <div class="foot-col"><h4>Project</h4><a href="#templates">Templates</a><a href="#top">Create</a><a href="#faq">FAQ</a><a href="https://github.com/vinita-byte/openmotion" target="_blank" rel="noopener">GitHub</a></div>
+        <div class="foot-col"><h4>Gallery</h4><a href="#templates" onclick="filterFromFooter('text')">Text Animations</a><a href="#templates" onclick="filterFromFooter('social')">Social Media</a><a href="#templates" onclick="filterFromFooter('logos')">Logo Animations</a><a href="#templates" onclick="filterFromFooter('charts')">Charts &amp; Data</a><a href="#templates" onclick="filterFromFooter('ui')">UI Elements</a></div>
+        <div class="foot-col"><h4>Learn</h4><a href="#faq">How it works</a><a href="#faq">Add a template</a><a href="#faq">Wire a backend</a><a href="#faq">Deploy your copy</a></div>
+        <div class="foot-col"><h4>Community</h4><a href="https://github.com/vinita-byte/openmotion" target="_blank" rel="noopener">What the Web</a><a href="https://github.com/vinita-byte/openmotion/issues" target="_blank" rel="noopener">Issues</a><a href="https://github.com/vinita-byte/openmotion/pulls" target="_blank" rel="noopener">Pull Requests</a><a href="https://github.com/vinita-byte/openmotion/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a></div>
+      </div>
+      <div class="foot-bottom">
+        <span>© 2026 What the Web community · MIT licensed</span>
+        <span class="kw"><span>UI inspired by swishy.ai — rebuilt from scratch, not affiliated</span></span>
+      </div>
+    </footer>
+  </div>
+</div>
+
+<!-- ===== MODAL ===== -->
+<div class="overlay" id="overlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="stage" id="stage"></div>
+    <div class="body">
+      <h3 id="mTitle"></h3>
+      <p id="mSub"></p>
+      <div class="actions" id="mActions"></div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===== TEMPLATE DATA (first field is a legacy id, unused — posters are generated locally) ===== */
+const T=[
+["31635108-716c-411e-acf2-b9c75c8da398-1772908840965","fintech dashboard","Graphic animation"],
+["8411d70a-8b7e-44d3-a765-2c6ac5e19070-1772938088259","Scattered text","Text animation"],
+["ade9874a-ea51-4772-9915-30436c08120a-1772908082620","Notion animated hub","create a web page of notion website where notion branding is prominant and animate it"],
+["e00cc6d2-55b7-43ce-a1d1-32406dc73e31-1773257831722","Money falling","Money animation"],
+["5c76412c-a6c6-4e91-8113-d8765953c48f-1772324618617","Notepad","UI element animation"],
+["a505442d-1a79-4982-8ae9-e6c4f108a784-1774395017221","Wellness app moods","Smooth animation movement"],
+["30219389-be1a-435b-8f58-bac3b9525146-1772235716105","Terminal showcase","Graphic animation"],
+["871749b7-0b3b-4dd4-b9f6-d4125bb4a011-1773257947282","Newspaper animation","vox style"],
+["2912a404-1093-42b2-850b-e36a02c138d2-1772837035815","Phone Messages","iPhone mockup with animated iMessage conversation bubbles"],
+["cbf78822-85d7-4ca1-ad50-fdda3f712b31-1772938073782","Energy text","Text animation"],
+["2a2cfaa1-2053-43db-af74-d676e4c68c32-1770344266800","Website reveal","Create the animation where a website eases and blurs in from the bottom of the page"],
+["28c035ea-6da9-469a-91de-c744ce7e3e48-1772912951707","Ad spend","Animation template"],
+["72ab4263-e4bc-4a20-ab1b-531e0af8c091-1772913109615","Calendar grid drop","Animation template"],
+["99fc7ae1-3f58-4d20-9975-e5fe3c1fcc65-1774395126505","Wins Vs Losses","Graphic animation"],
+["a933750b-ba21-4581-bd7a-3a3ca9bac0bc-1772915096015","Clock and text","Graphic animation"],
+["5e1da7e7-fdc2-4c45-85c4-50fc7d780014-1771637487564","Storytime","Launch video"],
+["809c20d9-f44d-4034-bfdf-3aff371d8d5a-1774394889686","Outsidelands Poster","Graphic animation"],
+["c3fe2f1d-b584-4a02-9e24-cf8b9117faf6-1770344183821","Sentence reveal","Text animation"],
+["4c1bc212-f8c3-46eb-a4ff-7847bc42002f-1784264723840","Apple folder open","Create an apple like folder opening where multiple images pop out"],
+["d1d7c638-616f-4eaa-8722-c78a9e5d2d2a-1774395075010","June","Graphic animation"],
+["af031c04-3c2a-491c-9bd8-e766f318acea-1772908846104","Mario game","Social media animation"],
+["f5055ba3-3892-44ba-a47e-cdfd6e3a1d9f-1771884193771","Animated App List","Social media animation"],
+["46faedc1-38b5-4da6-9c33-12c67b7fccef-1772837018469","Laptop Opening","MacBook-style laptop opening animation with 3D perspective"],
+["35dfdc40-439d-4207-8c92-3dddc9a45a0e-1772908838283","morph blocks","Graphic animation"],
+["e3efd197-4a37-44da-9c7e-145e7d1f7b28-1771884217667","IOS Notification","Simple IOS Notification pop up saying \"have a good day!\""],
+["6a9cd608-ce00-435c-bda0-6b906bb155a9-1770884682680","Spinning Vinyl Player","Social media animation"],
+["2f5b1b32-e6d8-47ec-b2b3-330e996c1e5d-1771884196513","Location Pop-up","Social media animation"],
+["ee1bf806-bbf3-4a5e-a996-4dc02fd32dec-1772913379040","Typewriter","create a typewriter and all the keys should have motion and type onto a page"],
+["19bdaa7c-a732-4ef5-8033-c59c988d0978-1772908118293","Youtube subscribe button","Social media animation"],
+["1a9413cc-557a-431b-b548-67aa67c93c7c-1770344129403","Instagram stories","Social media animation"],
+["f287655f-714b-4e67-8b38-a3b065bf9471-1772235484284","January","January 21st 2026"],
+["86650aae-7680-4c57-b771-ee4f06d65379-1771637590893","Writing diary","writing diary"],
+["7bddd909-fc39-4860-8148-43569111c645-1771884191528","Instagram Logo Animation","Social media animation"],
+["aaed8071-313a-4d00-a6f4-d5944a856397-1772908876356","Animated blob","shape morph animation"],
+["db04ee95-b626-4f28-b3a0-e5c754a15f81-1772913278055","Population","Graphic animation"],
+["b3792a4c-b40a-43c1-a267-ee4e1d7b66da-1772913540502","Simple % chart","chart"],
+["55b12f4c-2d19-493c-8286-2869aeff4856-1774395230762","instagram update notification animation","instagram update notification animation"],
+["70c80e32-7f59-490f-87d5-0657dc05caad-1772912411952","COPY AND PASTE","A bunch of things being copied and pasted"],
+["069e592f-dbd6-4590-884e-d608edada832-1770884802290","Wiggle text","Create an animation that has this type of text animation"],
+["f8feda6a-bf1f-4731-aea8-6ef8b77496ce-1772938054549","Pins","Text animation"],
+["14b6e66d-488a-47f1-9974-e5067eee6195-1772913117530","Loading","Animation template"],
+["f536107a-ece4-4c3c-ae6b-8d0485fe2510-1770435207023","Brand spinning","Create a kinetic moving typeface animation"],
+["be0ee25e-d945-4306-9982-3f5c14a1099a-1772837139232","Logo Reveal","Shape morphing logo reveal with rotation and scale animations"],
+["b33f5286-59df-4b99-b129-25cc694e14e1-1772908886265","Charming letting","UI element animation"],
+["8a16ff9b-c6ae-48b6-a46f-b5854122d845-1771884109584","Github star comparison","create an animation that looks like this"],
+["01f67f82-0c3b-45b4-884b-522d1a890fdc-1772915545025","Gravity thought","thoughts"],
+["41fe872c-64cb-4fb1-a10f-b66fc587c23e-1772913840146","Heart crush button","Social media animation"],
+["7ee6de30-39e0-43c5-a6c6-df924a9380b1-1770356709383","Animated Emoji Button","UI element animation"],
+["70f8b7a3-ea97-49ee-8de4-599fed2769b6-1770344146803","App video showcase","Social media animation"],
+["741ac992-74c1-44e4-af1a-1a1041f83c45-1772912516656","App animation","Animate this app to look elegant and smooth"],
+["c47ad1a6-e00f-4e00-84f2-f53ee5e7dd73-1772908872514","Science club","Social media animation"],
+["4864c3fd-f4be-4403-a65a-23be3c4760e1-1770344422747","Sticky Notes","Sticky notes that fly in and reveal a logo called \"Sticky\""],
+["98d58bb6-2a3b-4396-b28e-35df9ccc55c2-1770356675083","Phone-notification pop up","A phone notification pops up saying \"hi how are you\""],
+["954adf7b-8287-4cd7-bbee-e43240f28e16-1770357538684","Sticky Notes Animation","UI element animation"],
+["edb6f27a-8d63-4b18-9def-cba6af098786-1772912538154","List of things","pop up an icon list of hospitality venues like hotels, resorts, spas"],
+["8bdf25d9-7293-457d-8175-3ebd8911022c-1771884140426","View Cart Animation","Social media animation"],
+["483cf214-7e0a-4f12-bca2-075d675294fd-1770344467219","Comic Style","Slide in text animation with the word \"Testing\" in purple"],
+["d2654a87-f712-416c-9c2b-5cf61573df0a-1772908880114","Car racing","of a car going"],
+["7f3fa2a8-76dc-4223-a759-879c30e9d212-1770344337992","Night Street Market","Generate a template that looks like this"],
+["6300561f-39e7-4d4c-9a12-01bf65338dbf-1772908128519","Futuristic motion graphics","Graphic animation"],
+["8c26308c-d348-497e-8ad9-7f1bbbd83644-1772908898734","A story about the world","Launch video"],
+["e559d879-17fa-42b7-b71f-bb689fb1436f-1772913168152","Goals","Animation template"],
+["9e2ef133-3d47-4c43-8d57-b0769fc544d8-1772908134883","Spill word","Text animation"],
+["797d045a-7d41-4a5a-b0f4-162d5570f5e4-1770344534789","Simulation terminated","Technology style animation in green and blue"],
+["f2ce2809-bc1c-4807-b603-704bee870b33-1772908874117","Create with AI","Graphic animation"],
+["5843285b-243d-40f6-adca-f76e3f198820-1772938167018","Moneyyyy","Overlay animation"],
+["12f52562-34de-478a-9f88-6b4bdba8ca05-1772913164796","Card","Animation template"],
+["7ca242ca-0d05-460f-9de8-f52b6eb6ed1b-1772913121502","Animated year","Animation template"],
+["e65503e3-6ef7-4125-9d7f-d66f28df2cd2-1770884643807","Mobile bookshelf","create a book animation with a mobile design"],
+["477b6d84-ac3e-4ed7-962f-589768251b49-1772908937969","Car crash story","Launch video"],
+["d4527afe-dafc-4e51-81a5-e7802433c99f-1772912473246","years rolling text","years rolling text"],
+["ce6d441b-27e6-4345-a63b-fd9fe40b21a3-1770344479216","Bouncing image","clouds moving"],
+["43c42b2e-24f8-4d05-a5b9-daa7d7169a6f-1772913460704","windows 98 style","win 98 style camera app click and expand"],
+["79ed3ea2-13d9-4ec2-938f-640a14f4ae29-1773093736335","Funnel text animation","Text animation"],
+["c9c0a056-3267-45b2-913b-e3d61518978d-1772908925079","working on a computer","hacker sitting at his desk working on a pc"],
+["e2bfee77-8b9d-428a-9f56-1ea5d3c0d5e6-1771884128121","Photoshop Animation","Social media animation"],
+["e44294b3-e6dc-43c7-a33d-f21d0fc41283-1772912958823","Whatsapp convo","Animation template"],
+["9c864bd1-76b9-41e6-988c-4969d2355e59-1771884125368","Premiere Pro Animation","Social media animation"],
+["d2a1f007-693e-4769-85f0-a6f46a65d03b-1771884186503","Instagram story 3 images","Social media animation"],
+["220a38f5-089e-4fa1-8495-f06f77c0ff44-1770344471804","Logo spin","An animation that uses this image with an image setting"],
+["2642fcb6-f290-411c-b183-efca6bd06579-1772915575375","Life Line Animation","Overlay animation"],
+["341ab083-fdb5-4b1c-ade1-88620ebd8ee5-1771636877357","Image shuffle","Social media animation"],
+["e32782da-e781-488c-b527-dac1f6981b92-1772908903897","Naval quote","create an exact motion graphic like this"],
+["fa45fc0a-368f-41b6-ab78-cd3c28a3cfee-1772908917790","Retro phone","iPhone mockup with animated iMessage conversation bubbles"],
+["8f6d64ee-f775-401e-910c-e300e3453d01-1770344370287","Animate characters","Launch video"],
+["cea77374-5e1d-4fc8-80ce-900c83d5de17-1772908911817","Tech youtube","Social media animation"],
+["d0d50e05-5023-4166-a786-21cbefc0a86a-1772938162411","Pop up message bubble","UI element animation"],
+["15b13ea3-2d2d-4d0f-8423-7237095f3ad8-1772913457400","SAAS security","Graphic animation"],
+["5da24a1a-1c1f-4d01-8176-54b85c51afc8-1772908909093","Wedding announcement","Animated welcome text with spring animations"],
+["07216fd6-b7e1-484c-af67-696b5f5cb044-1772908921335","A storm of info","Graphic animation"],
+["a9615f7d-91ae-4e8f-a00f-8ea9529a9b0c-1772837031481","Bar Chart","Animated bar chart with staggered spring animations"],
+["b532325f-b49c-4887-83fb-9b7db471e982-1772913194661","friendship beads","Animation template"],
+["4e182e21-8ae2-4626-905d-b1c7f7011458-1772913453376","Chart with %","Graphic animation"],
+["b40c8bb8-eb07-4dc1-88a6-ed63b09ea795-1772912965917","Flight progress","Animation template"],
+["ef25bc3e-847f-4cc1-82d2-08f5d6cb8425-1770357541154","Photos Animation","Social media animation"],
+["42dcdfd5-43d3-41b0-a734-6e1de3f21a51-1772913113820","Bar chart","Animation template"],
+["22ea704b-9750-4ea0-809d-7a2180cde170-1772912045922","Search box","Google search"],
+["515c29af-3fc0-4dbc-9109-43f9c363a5bf-1772324272135","Flights Animation","flights"],
+["7bcd0fbe-d240-483f-b7af-8dd90f7744e0-1772837118230","Notifications","Stack of animated notification cards with spring physics"],
+["53cdf0b7-36c9-403e-9de8-95ee856d0ef0-1772913127248","System","Animation template"],
+["d173132b-9420-43c1-8681-9d24acbd87e4-1772938083612","Smooth two-line text","Text animation"],
+["96b59e5f-c60a-4b05-9313-4e3730ebc645-1772938152106","Error Error","Overlay animation"],
+["c4ab742b-c4c4-4ffc-9485-6873969351e5-1772913124265","Branching","Animation template"],
+["f6c149c7-1ff9-4cc3-a151-61286a1dde99-1771636592210","Like","Social media animation"],
+["0c674e21-a3a7-4665-9cf7-ef75df74976d-1772938157637","Thinking","Overlay animation"],
+["26a8d42d-a211-470a-9072-fd42e62c51a5-1772837059496","Countdown","Dramatic countdown timer with circular progress indicator"],
+["d4ccf2f3-1fef-42cb-8741-abd3a7ace216-1773712957571","Generate AI Voice Animation","Text animation"],
+["e0afe972-bf13-4fb6-96ab-abdef3fb2954-1772837054927","Pencil Drawing","Animated pencil drawing a bezier curve path on canvas"],
+["4a42d8c6-9179-4cd0-b2d9-99443d3a74d7-1770357542756","Click Animation","UI element animation"],
+["9f8322e1-8ebd-4655-a1e5-b4b69a732b76-1772912287730","interactive pixel art waves","interactive pixel art waves"],
+["a928ba25-9d19-4720-aef9-695c4d39b261-1772837065755","Audio Visualizer","Music visualizer with animated frequency bars and glow effects"],
+["606ed466-0188-4b9b-98d3-b311b575b850-1779412614413","map","Animation template"],
+["705c9f5b-db35-48e6-a953-e8e05c153b8d-1779412377721","Buyers","Animation template"]
+];
+
+/* ponytail: category derived from title/sub keywords, not real taxonomy — good enough for filtering */
+function catOf(title,sub){
+  const t=(title+' '+sub).toLowerCase();
+  if(/logo/.test(t))return'logos';
+  if(/chart|population|%|stars|trend|timeline|funnel|branching|data|buyers|map/.test(t))return'charts';
+  if(/money|bank|\$|spend|financ/.test(t))return'money';
+  if(/overlay/.test(t))return'overlays';
+  if(/launch video/.test(t))return'launch';
+  if(/instagram|tiktok|youtube|social|spotify|photobooth|stories|story |like|subscribe|heart|photos animation/.test(t))return'social';
+  if(/toggle|button|notification|ui element|notepad|sticky|click|cart|search box|loading|card|beads/.test(t))return'ui';
+  if(/app|website|dashboard|terminal|phone|laptop|ios|whatsapp|messages|windows|computer|system/.test(t))return'app';
+  if(/text|type|word|letter|sentence|quote|writing|diary|year|january|june|pins|reveal/.test(t))return'text';
+  return'graphics';
+}
+
+/* ===== RENDER GRID (generated poster cards — fully self-contained) ===== */
+const PAL=[
+['linear-gradient(135deg,#0a0a0a,#3a3a42)','#fff'],
+['linear-gradient(135deg,#ffd6e0,#ffefe0)','#1a1a1a'],
+['linear-gradient(135deg,#101024,#2b2b6e)','#fff'],
+['linear-gradient(135deg,#e8f6e9,#cfeee0)','#143a26'],
+['linear-gradient(135deg,#ff5d5d,#ffb15d)','#fff'],
+['linear-gradient(135deg,#e9e9ef,#f7f7f9)','#1a1a1a'],
+['linear-gradient(135deg,#0f2b22,#1f7a5a)','#eafff5'],
+['linear-gradient(135deg,#dfe9ff,#f0e2ff)','#1d1b4f'],
+['linear-gradient(135deg,#1c1c22,#4a3b7c)','#fff'],
+['linear-gradient(135deg,#fff3c4,#ffd9a8)','#4a2c00'],
+['linear-gradient(135deg,#d9f1ff,#c4e0ff)','#0d2b45'],
+['linear-gradient(135deg,#241a1a,#7c2d3b)','#ffe9ec']
+];
+const grid=document.getElementById('grid');
+const noResults=document.getElementById('noResults');
+const frag=document.createDocumentFragment();
+T.forEach(([_,title,sub],i)=>{
+  const [bg,col]=PAL[i%PAL.length];
+  const d=document.createElement('div');
+  d.className='card';
+  d.dataset.cat=catOf(title,sub);
+  d.dataset.title=title.toLowerCase()+' '+sub.toLowerCase();
+  d.innerHTML=`<div class="thumb"><div class="poster" style="background:${bg};color:${col}">${title}</div></div><h3>${title}</h3><p>${sub}</p>`;
+  d.onclick=()=>openTemplate(title,sub,{bg,col});
+  frag.appendChild(d);
+});
+grid.insertBefore(frag,noResults);
+
+/* ===== FILTERS + SEARCH ===== */
+let activeCat='all';
+document.getElementById('filterTabs').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b)return;
+  document.querySelectorAll('#filterTabs button').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active'); activeCat=b.dataset.cat; applyFilters();
+});
+function applyFilters(){
+  const q=document.getElementById('searchInput').value.trim().toLowerCase();
+  let visible=0;
+  document.querySelectorAll('.card').forEach(c=>{
+    const ok=(activeCat==='all'||c.dataset.cat===activeCat)&&(!q||c.dataset.title.includes(q));
+    c.style.display=ok?'':'none'; if(ok)visible++;
+  });
+  noResults.style.display=visible?'none':'block';
+}
+function toggleSearch(){
+  const i=document.getElementById('searchInput');
+  i.classList.toggle('open');
+  if(i.classList.contains('open'))i.focus();else{i.value='';applyFilters();}
+}
+function filterFromFooter(cat){
+  const b=document.querySelector(`#filterTabs button[data-cat="${cat}"]`);
+  if(b)b.click();
+}
+
+/* ===== PROMPT / GENERATE ===== */
+const promptEl=document.getElementById('prompt'),goBtn=document.getElementById('goBtn');
+promptEl.addEventListener('input',()=>goBtn.classList.toggle('ready',promptEl.value.trim().length>0));
+promptEl.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();if(promptEl.value.trim())generate();}});
+function focusPrompt(){promptEl.focus();document.querySelector('.main').scrollTo({top:0,behavior:'smooth'})}
+function pickModel(name){document.getElementById('modelName').textContent=name;document.getElementById('modelMenu').classList.remove('open')}
+document.addEventListener('click',e=>{if(!e.target.closest('.model-sel'))document.getElementById('modelMenu').classList.remove('open')});
+
+const overlay=document.getElementById('overlay'),stage=document.getElementById('stage'),
+      mTitle=document.getElementById('mTitle'),mSub=document.getElementById('mSub'),mActions=document.getElementById('mActions');
+let genTimers=[];
+function closeModal(){overlay.classList.remove('open');genTimers.forEach(clearTimeout);genTimers=[]}
+
+function generate(){
+  const text=promptEl.value.trim(); if(!text)return;
+  overlay.classList.add('open');
+  mTitle.textContent='Your animation'; mSub.textContent='“'+text+'” — '+document.getElementById('modelName').textContent+' model';
+  mActions.innerHTML='<button class="btn-dark" onclick="playWords()">Replay</button><button class="btn-ghost" onclick="closeModal()">Close</button>';
+  const steps=['Thinking about motion…','Designing keyframes…','Rendering preview…'];
+  steps.forEach((s,i)=>genTimers.push(setTimeout(()=>{
+    stage.innerHTML=`<div class="gen-status"><div class="spinner"></div>${s}</div>`;
+  },i*650)));
+  genTimers.push(setTimeout(playWords,steps.length*650));
+}
+function playWords(){
+  const words=promptEl.value.trim().split(/\s+/).slice(0,12);
+  stage.innerHTML='<div class="gen-words">'+words.map((w,i)=>`<span style="animation-delay:${i*0.12}s">${w.replace(/</g,'&lt;')}</span>`).join('')+'</div>';
+}
+function openTemplate(title,sub,poster){
+  overlay.classList.add('open');
+  mTitle.textContent=title; mSub.textContent=sub;
+  stage.innerHTML=poster?`<div class="poster big" style="background:${poster.bg};color:${poster.col}">${title}</div>`:'<div class="gen-status">Live preview on the cards ✨</div>';
+  mActions.innerHTML='<button class="btn-dark" onclick="useTemplate()">Use this template</button><button class="btn-ghost" onclick="closeModal()">Close</button>';
+}
+function useTemplate(){
+  promptEl.value=mTitle.textContent; promptEl.dispatchEvent(new Event('input'));
+  closeModal(); focusPrompt();
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+
+/* ===== FAQ ===== */
+function toggleFaq(btn){btn.parentElement.classList.toggle('open')}
+
+/* ===== STATS COUNTER ===== */
+const statObs=new IntersectionObserver(es=>es.forEach(e=>{
+  if(!e.isIntersecting)return; statObs.unobserve(e.target);
+  const b=e.target,end=+b.dataset.count,suf=b.dataset.suffix,t0=performance.now();
+  (function tick(t){const p=Math.min((t-t0)/1200,1);b.textContent=Math.round(end*(1-Math.pow(1-p,3)))+suf;if(p<1)requestAnimationFrame(tick)})(t0);
+}),{threshold:.5});
+document.querySelectorAll('.stat b[data-count]').forEach(b=>statObs.observe(b));
+
+/* ===== TOAST ===== */
+let toastTimer;
+function toast(msg){
+  const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2600);
+}
+</script>
+</body>
+</html>
