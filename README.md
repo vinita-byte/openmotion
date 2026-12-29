@@ -1,8 +1,10 @@
-# OpenMotion ✦
+# OpenMotion · Motion design playground
 
-A free, open-source **AI motion-designer front-end** — built by and for the **What the Web** community.
+Browse 120+ templates and explore eight live CSS animations in a single HTML file. Built by and for the [WhatTheWeb](https://whattheweb.co.in/) community.
 
-One HTML file. Zero build tools. MIT licensed.
+**Try it locally** · [Download the ZIP](https://github.com/vinita-byte/openmotion/archive/HEAD.zip), unzip it and open `index.html` in your browser. Enter “Make every word move” and click **Create** to watch the words spring into place. The preview uses a simulated generator, so you can try it without an API key.
+
+[Read the source](index.html) · [More creative coding projects](https://github.com/vinita-byte)
 
 ## What's inside
 
@@ -47,3 +49,7 @@ favorite API (Anthropic, your own server, anything that returns motion code).
 ## License
 
 [MIT](LICENSE) — free forever. Fork it, remix it, ship it.
+
+---
+
+[Follow Vinita on GitHub](https://github.com/vinita-byte) for new browser animation experiments, or [try WebPuppet](https://webpuppet.vercel.app/) to animate a character with your webcam.
